@@ -1,13 +1,22 @@
+/*
+ * Global Church metadata configuration.
+ * Contains base naming, addresses, dynamic vision pillars, pastoral information,
+ * schedule of weekly & monthly services, departments, and active theme scriptures.
+ */
 export const CHURCH = {
   name: 'Triumphant Royal Generation Christian Centre',
   subtitle: 'Grace and Faith Tabernacle',
   tagline: 'Welcome to the Family',
   about:
     'Triumphant Royal Generation Christian Centre is more than a church—it is a home where you belong and where your faith comes alive. We are committed to the undiluted Word of God and a community of believers ready to embrace you with open arms.',
+  
+  /* Core vision points derived from the scriptures and mission goals */
   vision: [
     'To ensure the truth we are mandated to preach from the Bible is preserved without dilution.',
     'To remain among the end time churches that stay Heaven conscious.',
   ],
+  
+  /* Details for the leadership cards section */
   leadership: {
     name: 'Pastor Christian C. & Pastor Mrs. Josephine Nwachukwu',
     title: 'General Overseer & Co-Pastor',
@@ -15,9 +24,13 @@ export const CHURCH = {
     description: 'Together, their combined pastoral leadership and intercessory ministry serve as a strong, faithful pillar of grace for the entire church family. They are dedicated to building a heaven-conscious, vibrant community of believers rooted in holiness, faith, and the power of prayer.',
     image: '/pastors.jpg',
   },
+  
+  /* General contact information details */
   address: '19 Akinbi Close, By Sege Bus Stop, Ijaiye Ojokoro, Lagos State.',
   phone: ['08033128532', '09030274016'],
   email: 'TriumphantRoyalGeneration@gmail.com',
+  
+  /* Scheduled service times */
   services: {
     weekly: [
       { day: 'Tuesday', name: 'Bible Study', time: '6:00 PM' },
@@ -32,12 +45,27 @@ export const CHURCH = {
       { week: 'Last Sunday', name: 'Anointing Service' },
     ],
   },
+  
+  /* Online giving / bank transfer details */
+  giving: {
+    bank: 'Zenith Bank',
+    accountNumber: '1014942029',
+    accountName: 'Triumphant Royal Generation Christian Centre',
+  },
+
+  /* Active working ministries/departments in the church */
   departments: ['Prayer', 'Sanitation', 'Media', 'Choir', 'Ushering'],
+  
+  /* Main foundation scriptural focus */
   themeScripture: { book: 'Hebrews', chapter: 13, verse: 8, text: 'Jesus Christ the same yesterday, and to day, and for ever.' },
   declaration: 'Jesus Christ is Lord',
   importantMessage: 'Without holiness, no eye shall see the Lord.',
 };
 
+/*
+ * Curated list of scriptures categorized by human emotional or spiritual needs.
+ * Used by the LivingScripture component to dynamically cycle through encouragement.
+ */
 export const LIVING_SCRIPTURE_VERSES = [
   // — When You Feel Down / Discouraged —
   { category: 'When you feel down', ref: 'Psalm 34:18', text: 'The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.' },
@@ -170,11 +198,16 @@ export const LIVING_SCRIPTURE_VERSES = [
   { category: 'Our foundation', ref: 'Philippians 4:13', text: 'I can do all things through Christ which strengtheneth me.' },
 ];
 
+/*
+ * External social presence profile links.
+ * Defines target URL endpoints and status flags (active vs placeholder).
+ */
 export const SOCIAL_LINKS = {
-  telegram: { url: 'https://t.me/', active: true },
+  telegram: { url: 'https://t.me/+sM41sxdtMKwzNThk', active: true },
   whatsapp: { url: 'https://wa.me/2348033128532', active: true },
   facebook: { url: '#', active: false },
   instagram: { url: '#', active: false },
   youtube: { url: '#', active: false },
   tiktok: { url: '#', active: false },
 };
+

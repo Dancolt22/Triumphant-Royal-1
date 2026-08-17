@@ -1,12 +1,18 @@
-/* Sticky navigation bar. Transparent at the top of the page; gains a
-   solid background with blur on scroll. Includes dark/light mode toggle
-   and a responsive mobile menu with hamburger icon. */
+/* 
+ * Sticky navigation bar component.
+ * Features:
+ * - Transparent state at top; transitions to blur/opaque on scroll (> 60px).
+ * - React ThemeContext consumption for dark/light mode toggle.
+ * - Responsive navigation linking (smooth scroll offsets).
+ * - Animated slide-down responsive mobile navigation overlay menu.
+ */
 import { useState, useEffect } from 'react';
 import { HiMenu, HiX } from 'react-icons/hi';
 import { FiSun, FiMoon } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../../context/ThemeContext';
 
+/* Navigation options mapping to target ID selectors across page layout */
 const links = [
   { label: 'Home', href: '#hero' },
   { label: 'About', href: '#about' },
@@ -14,20 +20,28 @@ const links = [
   { label: 'Leadership', href: '#leadership' },
   { label: 'Services', href: '#services' },
   { label: 'Departments', href: '#departments' },
+  { label: 'Giving', href: '#giving' },
   { label: 'Contact', href: '#contact' },
 ];
 
 export default function Navbar() {
+  /* State to manage mobile side navigation drawer display toggle status */
   const [open, setOpen] = useState(false);
+  
+  /* State to track if viewport scroll y-axis has exceeded threshold */
   const [scrolled, setScrolled] = useState(false);
+  
+  /* Consume dark theme active boolean status and toggler callback */
   const { dark, toggle } = useTheme();
 
+  /* Register window scroll event listener to dynamically toggle background transition */
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  /* Smooth scroll implementation handler that closes mobile menu and finds DOM target */
   const handleClick = (href) => {
     setOpen(false);
     const el = document.querySelector(href);
@@ -44,7 +58,8 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
-          {/* Logo */}
+          
+          {/* Logo container linked to top hero index */}
           <a href="#hero" onClick={() => handleClick('#hero')} className="flex items-center gap-2 group">
             <span className="text-xl md:text-2xl font-display font-bold tracking-tight">
               <span className={scrolled ? 'text-church-red' : 'text-white'}>TRG</span>
@@ -52,7 +67,7 @@ export default function Navbar() {
             </span>
           </a>
 
-          {/* Desktop nav links */}
+          {/* Desktop navigation grid menu links */}
           <div className="hidden md:flex items-center gap-1">
             {links.map((link) => (
               <button
@@ -67,8 +82,9 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* Theme toggle + mobile menu button */}
+          {/* Action grid (Theme toggle button & mobile hamburger toggle) */}
           <div className="flex items-center gap-2">
+            {/* Theme switcher toggle button */}
             <button
               onClick={toggle}
               className={`p-2 rounded-lg transition-colors ${
@@ -81,6 +97,7 @@ export default function Navbar() {
               {dark ? <FiSun size={20} /> : <FiMoon size={20} />}
             </button>
 
+            {/* Mobile menu trigger hamburger/X button */}
             <button
               onClick={() => setOpen(!open)}
               className={`md:hidden p-2 rounded-lg transition-colors ${scrolled ? 'text-gray-800 dark:text-gray-200' : 'text-white'}`}
@@ -93,7 +110,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Animated mobile menu */}
+      {/* Slide down transition menu for mobile layouts */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -119,3 +136,4 @@ export default function Navbar() {
     </nav>
   );
 }
+

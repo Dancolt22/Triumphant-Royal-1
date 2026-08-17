@@ -1,7 +1,17 @@
+/* 
+ * LivingScripture Component:
+ * Rotates randomly selected Bible verses corresponding to mental/spiritual needs on a timer.
+ * Renders an animated quote board framed with corner vector flourishes, displaying text
+ * using word-by-word delay animation sequences and a dynamic navigation dot range index bar.
+ */
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LIVING_SCRIPTURE_VERSES } from '../../constants/data';
 
+/* 
+ * Fisher-Yates Shuffle Algorithm:
+ * Randomly shuffles the array elements copy in-place for a unique rotation on reload.
+ */
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -11,12 +21,16 @@ function shuffle(arr) {
   return a;
 }
 
+/* Number of navigation dot circles to render concurrently to avoid wrapping */
 const DOTS_TO_SHOW = 15;
 
+/* Reusable Vector Corner Ornament drawing component */
 function CornerFlourish({ className }) {
   return (
     <svg viewBox="0 0 40 40" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+      {/* Outer flourish arc line */}
       <path d="M2 38L2 24C2 11.85 11.85 2 24 2L38 2" stroke="url(#goldGrad)" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
+      {/* Inner accent flourish arc line */}
       <path d="M14 22C14 17.58 17.58 14 22 14" stroke="url(#goldGrad)" strokeWidth="1" strokeLinecap="round" opacity="0.4" />
       <defs>
         <linearGradient id="goldGrad" x1="0" y1="0" x2="40" y2="40">
@@ -29,21 +43,34 @@ function CornerFlourish({ className }) {
 }
 
 export default function LivingScripture() {
+  /* Store shuffled scripture array copy in single state initialization */
   const [shuffled] = useState(() => shuffle(LIVING_SCRIPTURE_VERSES));
+  
+  /* State pointer representing currently displayed index value */
   const [index, setIndex] = useState(0);
+  
+  /* Select current active verse details corresponding to the index pointer */
   const verse = shuffled[index];
+  
+  /* Splits quote text string into individual word strings for individual staggered reveals */
   const words = useMemo(() => verse.text.split(' '), [verse.text]);
   const total = shuffled.length;
 
+  /* Callback trigger to increment the active quote index */
   const next = useCallback(() => {
     setIndex((i) => (i + 1) % total);
   }, [total]);
 
+  /* Set up slide interval timer to call next slide callback trigger every 17 seconds */
   useEffect(() => {
     const t = setInterval(next, 17000);
     return () => clearInterval(t);
   }, [next]);
 
+  /* 
+   * Calculates a slice array of pagination indices surrounding the active position index.
+   * Keeps active dots within the specified DOTS_TO_SHOW cap and appends ellipses on overflows.
+   */
   const dotRange = useMemo(() => {
     const half = Math.floor(DOTS_TO_SHOW / 2);
     let start = Math.max(0, index - half);
@@ -54,6 +81,8 @@ export default function LivingScripture() {
 
   return (
     <section className="relative overflow-hidden bg-church-dark py-24 md:py-32" aria-label="Living Scripture">
+      
+      {/* Decorative background vectors & grids (Shimmer patterns & vertical lines) */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full bg-gradient-radial from-gold-500/10 via-gold-500/5 to-transparent animate-shimmer" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gradient-radial from-gold-400/8 to-transparent animate-pulse" style={{ animationDelay: '1s' }} />
@@ -64,6 +93,7 @@ export default function LivingScripture() {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <AnimatePresence mode="wait">
+          {/* Framer motion wrapper to handle opacity cross-fade when swapping quotes */}
           <motion.div
             key={index}
             initial={{ opacity: 0 }}
@@ -71,6 +101,7 @@ export default function LivingScripture() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.8 }}
           >
+            {/* Header category label (e.g. When You Feel Worried) */}
             <div className="text-center mb-10">
               <motion.div
                 initial={{ opacity: 0, y: -10, scale: 0.95 }}
@@ -86,7 +117,9 @@ export default function LivingScripture() {
               </motion.div>
             </div>
 
+            {/* Framed Quote container */}
             <div className="relative px-4 md:px-8">
+              {/* Corner SVG flourishes placed at the 4 bounds */}
               <CornerFlourish className="absolute top-0 left-0 w-10 h-10 md:w-14 md:h-14" />
               <CornerFlourish className="absolute top-0 right-0 w-10 h-10 md:w-14 md:h-14 scale-x-[-1]" />
               <CornerFlourish className="absolute bottom-0 left-0 w-10 h-10 md:w-14 md:h-14 scale-y-[-1]" />
@@ -97,6 +130,8 @@ export default function LivingScripture() {
                   <div className="text-center sm:text-left">
                     <div className="flex gap-2 md:gap-3">
                       <span className="text-gold-400/60 text-2xl md:text-4xl leading-none select-none font-serif flex-shrink-0" aria-hidden="true">&ldquo;</span>
+                      
+                      {/* Loops and animates each word string sequentially using delay index offset multiplier */}
                       <p className="font-display text-xl md:text-3xl lg:text-4xl leading-relaxed text-white/95 font-medium">
                         {words.map((word, i) => (
                           <motion.span
@@ -111,6 +146,7 @@ export default function LivingScripture() {
                           </motion.span>
                         ))}
                       </p>
+                      
                       <span className="text-gold-400/60 text-2xl md:text-4xl leading-none select-none font-serif self-end flex-shrink-0" aria-hidden="true">&rdquo;</span>
                     </div>
                   </div>
@@ -118,9 +154,11 @@ export default function LivingScripture() {
               </div>
             </div>
 
+            {/* Reference info text container */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
+              /* Wait until word animations finish before resolving reference fade-in */
               transition={{ duration: 0.6, delay: words.length * 0.06 + 0.3 }}
               className="text-center mt-8"
             >
@@ -135,6 +173,7 @@ export default function LivingScripture() {
           </motion.div>
         </AnimatePresence>
 
+        {/* Dynamic Dot indicator slide switcher bar layout */}
         <div className="flex items-center justify-center gap-1.5 mt-12">
           {dotRange[0] > 0 && (
             <span className="text-gold-400/40 text-xs px-1">&hellip;</span>
@@ -156,6 +195,7 @@ export default function LivingScripture() {
           )}
         </div>
 
+        {/* Static counter tracking indicator text */}
         <p className="text-gold-400/30 text-xs mt-4 tracking-wider text-center">
           {index + 1} / {total}
         </p>
@@ -163,3 +203,4 @@ export default function LivingScripture() {
     </section>
   );
 }
+
